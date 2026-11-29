@@ -17,8 +17,8 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
   }
 
   const showBrushPreview = (visible) => {
-    if (this.brushPreview.current) this.brushPreview.current.style.display = visible ? 'block' : 'none'
-  }
+    if (this.brushPreview.current) {this.brushPreview.current.style.display = visible ? 'block' : 'none';
+  }}
 
   const startDrawing = (e)  => {
     if (e.button !== undefined && e.button !== 0) return
@@ -75,14 +75,8 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
     const mouseY = e.clientY
     const brushPreview = this.brushPreview
     const brushSettings = this.state.brushSettings
-
-    // The outline follows a mouse or pen; on touch the finger covers it, so hide it.
-    if (e.pointerType === 'touch') {
-      showBrushPreview(false)
-    } else if (brushPreview.current) {
-      showBrushPreview(true)
+      showBrushPreview(true);
       moveBrushPreview(brushPreview.current, mouseX, mouseY, brushSettings.size)
-    }
 
     if (!this.brushState.isDrawing) {
       return
