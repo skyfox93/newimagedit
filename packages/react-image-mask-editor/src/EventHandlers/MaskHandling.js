@@ -22,6 +22,7 @@ export function handleSwitchMask(maskName) {
 export function updateMaskColor(maskName, maskColor) {
   const mask = this.masks.find((mask) => mask.effectType === maskName)
   mask.drawColor = maskColor
+  mask.colorPicked = true // lets the color input show the picked color after switching effects
 }
 
 export function updateEffectStrength(strength) {

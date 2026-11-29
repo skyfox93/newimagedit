@@ -1,0 +1,49 @@
+/* The visible canvas scales down to fit its container and the viewport,
+   keeping the image's aspect ratio. Pointer math uses clientWidth/clientHeight,
+   so the canvas must not get padding or borders. */
+.image-editor-main-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  width: auto;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (max-width: 600px) {
+  .image-editor-main-canvas {
+    max-height: 60vh;
+  }
+}
+
+.image-editor-hidden-canvas, .image-editor-original-canvas {
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.image-editor-canvas-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.image-editor-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}

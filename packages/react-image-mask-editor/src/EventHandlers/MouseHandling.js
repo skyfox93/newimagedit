@@ -1,5 +1,7 @@
   /// FUNCTIONS FOR DRAWING
 import { distanceBetween, angleBetween} from "../canvasUtils/utils";
+import eraserCursor from "../assets/eraser.png";
+import brushCursor from "../assets/editing.png";
 
 
 export function attachCanvasEvents(finalCanvas, applyAllMasks){
@@ -11,10 +13,20 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
   }
 
   const hideMask = (activeMask) => {
-    activeMask.canvases.maskCanvas.className='hidden-canvas'  
+    activeMask.canvases.maskCanvas.className='image-editor-hidden-canvas'  
+  }
+
+  const showBrushPreview = (visible) => {
+    if (this.brushPreview.current) this.brushPreview.current.style.display = visible ? 'block' : 'none'
   }
 
   const startDrawing = (e)  => {
+    if (e.button !== undefined && e.button !== 0) return
+    if (!this.state.activeMask) return
+    e.preventDefault()
+    if (finalCanvas.setPointerCapture && e.pointerId !== undefined) {
+      try { finalCanvas.setPointerCapture(e.pointerId) } catch (err) { /* ignore */ }
+    }
     let {top, left} = finalCanvas.getBoundingClientRect()
     let lastPoint = mousePointsToCanvasPoints(finalCanvas, { x: e.clientX - left , y: e.clientY - top });
     this.brushState.lastPoint = lastPoint
@@ -24,7 +36,8 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
   };
   
   const  stopDrawing= (e)  => {
-    hideMask(this.state.activeMask)
+    if (!this.brushState.isDrawing) return
+    if (this.state.activeMask) hideMask(this.state.activeMask)
     this.brushState.isDrawing = false
   }
 
@@ -34,8 +47,8 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
       const canvasRatio = (this.canvases.finalCanvas.clientWidth / this.canvases.finalCanvas.width)
       brushPreviewSize = this.state.brushSettings.size * canvasRatio
     }
-    brushPreview.style.top = y - brushPreviewSize/2
-    brushPreview.style.left = x - brushPreviewSize/2
+    brushPreview.style.top = `${y - brushPreviewSize/2}px`
+    brushPreview.style.left = `${x - brushPreviewSize/2}px`
   }
   
   const drawToCanvas = (mouseX, mouseY, activeMask, brushState, brushSettings) => {
@@ -63,7 +76,13 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
     const brushPreview = this.brushPreview
     const brushSettings = this.state.brushSettings
 
-    moveBrushPreview(brushPreview.current, mouseX, mouseY, brushSettings.size)
+    // The outline follows a mouse or pen; on touch the finger covers it, so hide it.
+    if (e.pointerType === 'touch') {
+      showBrushPreview(false)
+    } else if (brushPreview.current) {
+      showBrushPreview(true)
+      moveBrushPreview(brushPreview.current, mouseX, mouseY, brushSettings.size)
+    }
 
     if (!this.brushState.isDrawing) {
       return
@@ -72,7 +91,6 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
     }
   }
   const updateBrushSize = (e) => { 
-    console.log(e.key)
     if (e.key === ']') {
       this.setState((prevState)=>({
         brushSettings: {
@@ -88,17 +106,35 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
     }
   }
 
-  const setCursorIcon = ()=> {
+  const handlePointerLeave = (e) => {
+    showBrushPreview(false)
+  }
+
+  const setCursorIcon = (e)=> {
+    if (e && e.pointerType !== 'touch') showBrushPreview(true)
       if (this.state.eraseMode) {
-        finalCanvas.style.cursor='url(eraser.png),auto'
+        finalCanvas.style.cursor=`url(${eraserCursor}),auto`
       } else {
-        finalCanvas.style.cursor='url(Editing.png),auto'
+        finalCanvas.style.cursor=`url(${brushCursor}),auto`
 
       }
   }
+    // Pointer events cover mouse, pen and touch with one set of handlers.
+    const events = [
+      ['pointerdown', startDrawing],
+      ['pointermove', handleMouseMove],
+      ['pointerup', stopDrawing],
+      ['pointercancel', stopDrawing],
+      ['pointerenter', setCursorIcon],
+      ['pointerleave', handlePointerLeave],
+    ]
     document.addEventListener('keydown', updateBrushSize)
-    finalCanvas.addEventListener('mousedown', startDrawing)
-    finalCanvas.addEventListener('mousemove', handleMouseMove)
-    finalCanvas.addEventListener('mouseup', stopDrawing)
-    finalCanvas.addEventListener('mouseenter', setCursorIcon)
+    events.forEach(([name, fn]) => finalCanvas.addEventListener(name, fn))
+    showBrushPreview(false)
+
+    // returns a cleanup function so the editor can detach on unmount / image change
+    return () => {
+      document.removeEventListener('keydown', updateBrushSize)
+      events.forEach(([name, fn]) => finalCanvas.removeEventListener(name, fn))
+    }
 }
