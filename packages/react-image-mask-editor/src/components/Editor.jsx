@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import CanvasCreator from '../canvasUtils/CanvasCreator';
 import { attachCanvasEvents } from '../EventHandlers/MouseHandling';
 import { loadImageFromFile, loadImageFromUrl } from '../canvasUtils/utils';
-import { Button, Card, Stack } from '@mui/material';
+import { Box, Button, Stack } from '@mui/material';
 import { FolderOpen as FolderOpenIcon } from '@mui/icons-material';
 import EffectsPanel from './EffectsPanel';
 import { applyAllMasks, createMasks, handleClear, handleFill, handleSwitchMask, redrawMainCanvas, updateEffectStrength, updateMaskColor } from '../EventHandlers/MaskHandling';
@@ -11,7 +11,7 @@ import { Save, CloudUpload } from '@mui/icons-material';
 import '../editor.css';
 
 const CanvasContainer = React.memo((props) => {
-  return (<div className='image-editor-canvas-container' ref={props.canvasRef} style={{ display: 'inline-block' }} ></div>)
+  return (<div className='image-editor-canvas-container' ref={props.canvasRef}></div>)
 }, () => true)
 
 const DEFAULT_COLOR = '#857A7A'
@@ -172,7 +172,7 @@ class Editor extends Component {
       brushPreviewSize = this.state.brushSettings.size * canvasRatio
     }
     return (
-      <svg ref={this.brushPreview} height={brushPreviewSize + 2} width={brushPreviewSize + 2} style={{ position: 'fixed', zIndex: 30, pointerEvents: 'none' }}>
+      <svg ref={this.brushPreview} height={brushPreviewSize + 2} width={brushPreviewSize + 2} style={{ position: 'fixed', zIndex: 30, pointerEvents: 'none', display: 'none', top: 0, left: 0 }}>
         <circle cx={1 + brushPreviewSize / 2} cy={1 + brushPreviewSize / 2} r={brushPreviewSize / 2} stroke="black" strokeWidth="2" fill='none' />
       </svg>
     )
@@ -185,49 +185,68 @@ class Editor extends Component {
     } = this.props
     const { uploading } = this.state
     return (
-      <div className={className} style={{ margin: 'auto', display: 'inline-block', ...style }}>
-        <Stack direction='row' sx={{ margin: '2em 0' }}>
+      <Box
+        className={className}
+        sx={{ width: '100%', maxWidth: 1200, mx: 'auto', boxSizing: 'border-box', textAlign: 'left', overflowX: 'clip' }}
+        style={style}
+      >
+        <Stack direction='row' useFlexGap flexWrap='wrap' alignItems='center' spacing={{ xs: 0.5, sm: 1 }} sx={{ mb: { xs: 1, sm: 2 } }}>
           {showFileControls ? (
-            <Button component="label">
+            <Button component="label" startIcon={<FolderOpenIcon />}>
               <input type='file' className='image-editor-file-input' onChange={this.handleFileInput} accept='image/jpeg, image/png' />
-              <FolderOpenIcon /> Open
+              Open
             </Button>
           ) : null}
           {showDownloadButton ? (
             <>
-              <a download={downloadFileName} ref={this.downloadLink} style={{ visibility: 'hidden' }}> Save </a>
-              <Button onClick={this.handleDownload}><Save /> Download </Button>
+              <a download={downloadFileName} ref={this.downloadLink} style={{ display: 'none' }}> Save </a>
+              <Button onClick={this.handleDownload} startIcon={<Save />}>Download</Button>
             </>
           ) : null}
           {onUpload ? (
-            <Button variant='contained' onClick={this.handleUpload} disabled={uploading || !this.state.activeMask}>
-              <CloudUpload sx={{ mr: 1 }} /> {uploading ? uploadingLabel : uploadLabel}
+            <Button
+              variant='contained'
+              onClick={this.handleUpload}
+              disabled={uploading || !this.state.activeMask}
+              startIcon={<CloudUpload />}
+              sx={{ ml: { sm: 'auto' } }}
+            >
+              {uploading ? uploadingLabel : uploadLabel}
             </Button>
           ) : null}
         </Stack>
         {this.renderBrushPreview()}
         <BrushSettings
+          brushSize={this.state.brushSettings.size}
           updateBrushSettings={this.updateBrushSettings}
           eraseMode={this.state.eraseMode}
           setEraseMode={this.setEraseMode}
           undo={() => { if (!this.state.activeMask) return; this.state.activeMask.undo(); this.applyAllMasks() }}
           redo={() => { if (!this.state.activeMask) return; this.state.activeMask.redo(); this.applyAllMasks() }}
         />
-        <div style={{ display: 'flex' }}>
-          <CanvasContainer canvasRef={this.editorC} />
-          <Card>
-            <EffectsPanel
-              defaultColor={defaultColor}
-              activeMask={this.state.activeMask}
-              handleSwitchMask={this.handleSwitchMasks}
-              handleFill={this.handleFill}
-              handleClear={this.handleClear}
-              updateEffectStrength={this.updateEffectStrength}
-              updateMaskColor={this.updateMaskColor}
-            />
-          </Card>
-        </div>
-      </div>
+        <Box
+          sx={{
+            display: 'grid',
+            gap: { xs: 1, sm: 2 },
+            mt: { xs: 1, sm: 2 },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 360px' },
+            alignItems: 'start',
+          }}
+        >
+          <Box sx={{ minWidth: 0, bgcolor: 'rgba(0,0,0,0.04)', borderRadius: 1, overflow: 'hidden' }}>
+            <CanvasContainer canvasRef={this.editorC} />
+          </Box>
+          <EffectsPanel
+            defaultColor={defaultColor}
+            activeMask={this.state.activeMask}
+            handleSwitchMask={this.handleSwitchMasks}
+            handleFill={this.handleFill}
+            handleClear={this.handleClear}
+            updateEffectStrength={this.updateEffectStrength}
+            updateMaskColor={this.updateMaskColor}
+          />
+        </Box>
+      </Box>
     );
   }
 }
