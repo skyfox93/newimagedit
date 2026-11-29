@@ -16,8 +16,8 @@ export default class CanvasCreator {
     canvases.startingContext = canvases.startingCanvas.getContext('2d')
     canvases.finalContext = canvases.finalCanvas.getContext('2d')
 
-    canvases.startingCanvas.className = 'original-canvas'
-    canvases.finalCanvas.className = 'main_visible_canvas'
+    canvases.startingCanvas.className = 'image-editor-original-canvas'
+    canvases.finalCanvas.className = 'image-editor-main-canvas'
     return canvases
   }
   
@@ -29,7 +29,7 @@ export default class CanvasCreator {
     let newDimensions = this.limitDimensions(dimensions, 3000000)
     const [width, height] = newDimensions
     const maskCanvas = this.getSizedCanvas(width, height, this.canvasContainerRef)
-    maskCanvas.className = 'hidden-canvas'
+    maskCanvas.className = 'image-editor-hidden-canvas'
     return maskCanvas
 
   }

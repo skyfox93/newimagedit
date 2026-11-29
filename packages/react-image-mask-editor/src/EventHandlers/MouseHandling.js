@@ -1,5 +1,7 @@
   /// FUNCTIONS FOR DRAWING
 import { distanceBetween, angleBetween} from "../canvasUtils/utils";
+import eraserCursor from "../assets/eraser.png";
+import brushCursor from "../assets/editing.png";
 
 
 export function attachCanvasEvents(finalCanvas, applyAllMasks){
@@ -11,7 +13,7 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
   }
 
   const hideMask = (activeMask) => {
-    activeMask.canvases.maskCanvas.className='hidden-canvas'  
+    activeMask.canvases.maskCanvas.className='image-editor-hidden-canvas'  
   }
 
   const startDrawing = (e)  => {
@@ -72,7 +74,6 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
     }
   }
   const updateBrushSize = (e) => { 
-    console.log(e.key)
     if (e.key === ']') {
       this.setState((prevState)=>({
         brushSettings: {
@@ -90,9 +91,9 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
 
   const setCursorIcon = ()=> {
       if (this.state.eraseMode) {
-        finalCanvas.style.cursor='url(eraser.png),auto'
+        finalCanvas.style.cursor=`url(${eraserCursor}),auto`
       } else {
-        finalCanvas.style.cursor='url(Editing.png),auto'
+        finalCanvas.style.cursor=`url(${brushCursor}),auto`
 
       }
   }
@@ -101,4 +102,13 @@ export function attachCanvasEvents(finalCanvas, applyAllMasks){
     finalCanvas.addEventListener('mousemove', handleMouseMove)
     finalCanvas.addEventListener('mouseup', stopDrawing)
     finalCanvas.addEventListener('mouseenter', setCursorIcon)
+
+    // returns a cleanup function so the editor can detach on unmount / image change
+    return () => {
+      document.removeEventListener('keydown', updateBrushSize)
+      finalCanvas.removeEventListener('mousedown', startDrawing)
+      finalCanvas.removeEventListener('mousemove', handleMouseMove)
+      finalCanvas.removeEventListener('mouseup', stopDrawing)
+      finalCanvas.removeEventListener('mouseenter', setCursorIcon)
+    }
 }

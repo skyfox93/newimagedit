@@ -1,0 +1,24 @@
+.image-editor-main-canvas {
+  height: 80vh;
+}
+
+.image-editor-hidden-canvas, .image-editor-original-canvas {
+  visibility: hidden;
+  position: absolute;
+  width: 100%;
+}
+
+.image-editor-effects-panel {
+  z-index: 99;
+}
+
+.image-editor-canvas-container {
+  height: 800px;
+  position: relative;
+}
+
+.image-editor-file-input {
+  opacity: 0;
+  position: absolute;
+  z-index: -1;
+}

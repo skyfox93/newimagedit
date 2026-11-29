@@ -1,6 +1,8 @@
+import React from 'react'
 import { Brush, RedoOutlined, UndoOutlined } from "@mui/icons-material"
 import { Button, Slider, ToggleButton, ToggleButtonGroup } from "@mui/material"
-import { Stack } from "@mui/system"
+import { Stack } from "@mui/material"
+import eraserIcon from "../assets/eraser.png"
 
 
 
@@ -11,7 +13,6 @@ const BrushSettings = (props) => {
         <Stack spacing={1} direction="row" sx={{ mb: 1 }} alignItems="center">
           <Brush /> Size
           <Slider
-            id='brsize'
             type="range"
             min={20} max={300}
             defaultValue={100}
@@ -22,7 +23,6 @@ const BrushSettings = (props) => {
         <Stack spacing={1} direction="row" sx={{ mb: 1 }} alignItems="center"><Brush /> Opacity
           <Slider
             sx={{ width: '100px' }}
-            id='brstrength'
             type="range" min={0} max={100} defaultValue={100}
             onChange={(e) => {
               props.updateBrushSettings('opacity', e.target.value / 100)
@@ -41,7 +41,7 @@ const BrushSettings = (props) => {
             value='brush' >
             <Brush />
           </ToggleButton>
-          <ToggleButton value='erase' > <img src="./eraser.png" />  </ToggleButton>
+          <ToggleButton value='erase' > <img src={eraserIcon} alt="Eraser" />  </ToggleButton>
         </ToggleButtonGroup>
         <Button color='primary' onClick={props.undo}> <UndoOutlined /> Undo Brush </Button>
         <Button color='primary' onClick={props.redo}> <RedoOutlined /> Redo Brush </Button>

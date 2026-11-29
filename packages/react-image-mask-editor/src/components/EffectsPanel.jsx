@@ -1,3 +1,4 @@
+import React from 'react'
 import { Accordion, AccordionDetails, AccordionSummary, Card } from "@mui/material";
 import MaskInputs from "./MaskInputs";
 
@@ -37,8 +38,8 @@ const EffectsPanel = (props) => {
 
 
     return (
-        <Card className='tools-div' sx={{ width: '500px', margin: '5px', backgroundColor: 'lightgray', alignSelf: 'flex-start' }} elevation={4}>
-            <h4 className="effectTitle">
+        <Card className='image-editor-effects-panel' sx={{ width: '500px', margin: '5px', backgroundColor: 'lightgray', alignSelf: 'flex-start' }} elevation={4}>
+            <h4 className="image-editor-effects-title">
                 Effects
             </h4>
             <EffectDisplayer

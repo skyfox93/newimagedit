@@ -1,11 +1,10 @@
-import logo from './logo.svg';
 import './App.css';
-import Editor from './components/Editor';
+import { ImageEditor } from 'react-image-mask-editor';
 
 function App() {
   return (
     <div className="App">
-      <Editor/>
+      <ImageEditor image={`${process.env.PUBLIC_URL}/example-image.jpeg`} />
     </div>
   );
 }
